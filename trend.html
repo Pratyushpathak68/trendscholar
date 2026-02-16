@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrendScholars | Smart Scholarship Analyzer</title>
+    <style>
+        /* --- CSS VARIABLES & RESET --- */
+        :root {
+            --bg-dark: #0f172a;       /* Deep Slate Blue */
+            --bg-card: #1e293b;       /* Lighter Slate */
+            --text-main: #f8fafc;     /* White/Grey */
+            --text-muted: #94a3b8;    /* Muted Grey */
+            --accent: #38bdf8;        /* Electric Blue */
+            --accent-glow: rgba(56, 189, 248, 0.3);
+            --success: #10b981;       /* Green for high probability */
+            --danger: #ef4444;        /* Red for deadlines */
+            --font-main: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: var(--font-main);
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        a { text-decoration: none; color: inherit; transition: 0.3s; }
+        ul { list-style: none; }
+
+        /* --- NAVBAR --- */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 5%;
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(10px);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .logo span { color: var(--accent); }
+
+        .nav-links { display: flex; gap: 2rem; }
+        .nav-links a:hover { color: var(--accent); }
+
+        .btn-login {
+            padding: 0.5rem 1.5rem;
+            border: 1px solid var(--accent);
+            border-radius: 50px;
+            color: var(--accent);
+            font-weight: 600;
+        }
+        
+        .btn-login:hover {
+            background: var(--accent);
+            color: var(--bg-dark);
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        /* --- HERO SECTION --- */
+        header {
+            margin-top: 80px;
+            padding: 4rem 5%;
+            text-align: center;
+            background: radial-gradient(circle at top, #1e293b 0%, var(--bg-dark) 70%);
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .search-container {
+            max-width: 600px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 1.2rem;
+            border-radius: 12px;
+            border: 1px solid #334155;
+            background: #0f172a;
+            color: white;
+            font-size: 1.1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .search-bar:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        /* --- FILTER SECTION --- */
+        .filters {
+            padding: 2rem 5%;
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-chip {
+            padding: 0.5rem 1.2rem;
+            background: var(--bg-card);
+            border-radius: 8px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            font-size: 0.9rem;
+        }
+
+        .filter-chip.active {
+            background: rgba(56, 189, 248, 0.1);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* --- SCHOLARSHIP CARDS GRID --- */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+            padding: 2rem 5%;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 1px solid rgba(255,255,255,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border-color: var(--accent);
+        }
+
+        .match-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .card h3 { font-size: 1.4rem; margin-bottom: 0.5rem; }
+        .card .provider { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+        
+        .card-details {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .amount { color: var(--accent); font-weight: bold; font-size: 1.1rem; }
+        .deadline { color: var(--danger); }
+
+        .btn-apply {
+            display: block;
+            width: 100%;
+            padding: 0.8rem;
+            background: var(--accent);
+            color: var(--bg-dark);
+            text-align: center;
+            border-radius: 8px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-apply:hover { opacity: 0.9; }
+
+        /* --- FOOTER --- */
+        footer {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-muted);
+            border-top: 1px solid rgba(255,255,255,0.05);
+            margin-top: 2rem;
+        }
+
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">Trend<span>Scholars</span></div>
+        <div class="nav-links">
+            <a href="#">Dashboard</a>
+            <a href="#">Scholarships</a>
+            <a href="#">Mentorship</a>
+        </div>
+        <a href="#" class="btn-login">Login / Sign Up</a>
+    </nav>
+
+    <header>
+        <h1>Find Funding. <br>Fast.</h1>
+        <p style="color: var(--text-muted); margin-bottom: 2rem; font-size: 1.1rem;">
+            AI-powered scholarship matching for Indian Students. Stop searching, start applying.
+        </p>
+        
+        <div class="search-container">
+            <input type="text" class="search-bar" placeholder="Enter keyword (e.g., 'Merit', 'B.Tech', 'Sports')..." onkeyup="filterScholarships()">
+        </div>
+    </header>
+
+    <div class="filters">
+        <div class="filter-chip active">All</div>
+        <div class="filter-chip">Merit Based</div>
+        <div class="filter-chip">Means Based</div>
+        <div class="filter-chip">Girls Only</div>
+        <div class="filter-chip">International</div>
+    </div>
+
+    <div class="grid-container" id="scholarshipGrid">
+        </div>
+
+    <footer>
+        <p>&copy; 2025 TrendScholars. Built for the Future.</p>
+    </footer>
+
+    <script>
+        // 1. Mock Data (This would come from your Database/API in the real project)
+        const scholarships = [
+            {
+                title: "NSP Central Sector Scheme",
+                provider: "Govt. of India",
+                amount: "₹12,000 / year",
+                deadline: "Oct 15, 2025",
+                match: 95,
+                tags: ["merit", "govt"]
+            },
+            {
+                title: "Reliance Foundation Scholarship",
+                provider: "Reliance Industries",
+                amount: "₹2,00,000 Total",
+                deadline: "Sep 30, 2025",
+                match: 88,
+                tags: ["private", "tech"]
+            },
+            {
+                title: "HDFC Badhte Kadam",
+                provider: "HDFC Bank",
+                amount: "₹30,000 / year",
+                deadline: "Nov 01, 2025",
+                match: 72,
+                tags: ["means", "private"]
+            },
+            {
+                title: "Google Generation Scholar",
+                provider: "Google APAC",
+                amount: "$1,000 USD",
+                deadline: "Dec 10, 2025",
+                match: 65,
+                tags: ["international", "tech"]
+            },
+            {
+                title: "Adobe India Women in Tech",
+                provider: "Adobe",
+                amount: "₹1,50,000",
+                deadline: "Aug 20, 2025",
+                match: 60,
+                tags: ["girls", "tech"]
+            }
+        ];
+
+        // 2. Render Function
+        const grid = document.getElementById('scholarshipGrid');
+
+        function renderCards(data) {
+            grid.innerHTML = ""; // Clear existing
+            data.forEach(item => {
+                // Dynamic Color for Match Score
+                let matchColor = '#10b981'; // Green
+                if(item.match < 80) matchColor = '#f59e0b'; // Orange
+                if(item.match < 60) matchColor = '#ef4444'; // Red
+
+                const cardHTML = `
+                    <div class="card">
+                        <div class="match-badge" style="color:${matchColor}; background:${matchColor}20">
+                            ${item.match}% Match
+                        </div>
+                        <h3>${item.title}</h3>
+                        <div class="provider">${item.provider}</div>
+                        
+                        <div class="card-details">
+                            <span class="amount">${item.amount}</span>
+                            <span class="deadline">Exp: ${item.deadline}</span>
+                        </div>
+                        
+                        <button class="btn-apply">View Details</button>
+                    </div>
+                `;
+                grid.innerHTML += cardHTML;
+            });
+        }
+
+        // 3. Simple Search Logic
+        function filterScholarships() {
+            const input = document.querySelector('.search-bar').value.toLowerCase();
+            const filtered = scholarships.filter(s => 
+                s.title.toLowerCase().includes(input) || 
+                s.provider.toLowerCase().includes(input)
+            );
+            renderCards(filtered);
+        }
+
+        // Initial Load
+        renderCards(scholarships);
+
+        // 4. Filter Chip Interaction
+        const chips = document.querySelectorAll('.filter-chip');
+        chips.forEach(chip => {
+            chip.addEventListener('click', () => {
+                document.querySelector('.filter-chip.active').classList.remove('active');
+                chip.classList.add('active');
+                // You can add logic here to filter by category tags
+            });
+        });
+
+    </script>
+</body>
+</html>
